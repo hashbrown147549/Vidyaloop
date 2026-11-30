@@ -1,0 +1,30 @@
+services:
+  vidyaloop:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      TEXT_PROVIDER: ${TEXT_PROVIDER:-groq}
+      GROQ_TEXT_MODEL: ${GROQ_TEXT_MODEL:-openai/gpt-oss-20b}
+      DAILY_GROQ_TEXT_CALLS: ${DAILY_GROQ_TEXT_CALLS:-100}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+      DAILY_OPENROUTER_CALLS: ${DAILY_OPENROUTER_CALLS:-45}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      GROQ_STT_MODEL: ${GROQ_STT_MODEL:-whisper-large-v3}
+      TEACHER_PIN: ${TEACHER_PIN:-}
+      DAILY_GEMINI_CALLS: ${DAILY_GEMINI_CALLS:-20}
+      DAILY_AUDIO_SECONDS: ${DAILY_AUDIO_SECONDS:-3600}
+      DB_PATH: /data/vidyaloop.db
+    volumes:
+      - vidyaloop-data:/data
+    init: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/status')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  vidyaloop-data:
